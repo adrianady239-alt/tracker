@@ -1949,9 +1949,12 @@ function k1(n){return n>=100000?Math.round(n/1000)+'k':fmt(Math.round(n))}
 function renderHome(){const t=today(),k=mKey(t),mm=inMonth(k),el=+t.slice(8),D=dim(k),dt=new Date(t+'T12:00:00');
   const inc=sum(mm.filter(x=>x.v)),exp=sum(mm.filter(E)),sold=inc-exp,ev=expected();
   const [si,sd]=fmt2(sold);
-  $('hero2').innerHTML=`<div class=rh-l>Sold · ${LUNI[dt.getMonth()]}</div>
-   <div class="rh-b num">${sold<0?'−':''}${si}<span>,${sd} lei</span></div>
-   <div class=rh-s>${ev!=null?`Ar trebui să ai <b class=num>${fmt(ev)} lei</b>`:`${cap(ZILE[dt.getDay()])}, ${el} ${LUNI[dt.getMonth()].toLowerCase()}`}</div>
+  /* mare = banii pe care îi are acum; mic = cum merge luna */
+  const big=ev!=null?ev:sold, [bi,bd]=fmt2(big);
+  const lunaTxt=`${LUNI[dt.getMonth()]}: <b class=num style="color:${sold<0?'#ff8f80':'#5fe39a'}">${sold<0?'−':'+'}${si},${sd} lei</b>`;
+  $('hero2').innerHTML=`<div class=rh-l>${ev!=null?'Sold actual':'Sold · '+LUNI[dt.getMonth()]}</div>
+   <div class="rh-b num">${big<0?'−':''}${bi}<span>,${bd} lei</span></div>
+   <div class=rh-s>${ev!=null?lunaTxt:`${cap(ZILE[dt.getDay()])}, ${el} ${LUNI[dt.getMonth()].toLowerCase()}`}</div>
    <button class=rh-p onclick="go('stats')">${D-el} zile rămase</button>`;
   // recent
   const rec=[...data].sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0)).slice(0,3);
