@@ -925,6 +925,42 @@ body:not(.haswp) #wpbg{background:radial-gradient(55% 35% at 15% 18%,#1d4ed8,tra
 #fixed .fr:has(.qp) .am{display:none}
 #fixed .fr .nm{min-width:0}
 
+
+/* ---- editare Active din cardul Valoare totală ---- */
+.rv-ed{margin-left:auto;width:30px;height:30px;flex:none;border:0;border-radius:50%;
+  background:rgba(255,255,255,.1);color:var(--tx);font:inherit;font-size:14px;line-height:1;
+  display:grid;place-items:center;cursor:pointer;transition:.15s}
+.rv-ed:active{transform:scale(.9);background:rgba(255,255,255,.18)}
+.rc-h{display:flex;align-items:center;gap:6px}
+.asbg{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:19}
+.assh{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:624px;margin:0 auto;
+  border-radius:34px;padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(40,40,44,.72),rgba(18,18,20,.86));
+  border:var(--lg-bd);backdrop-filter:var(--lg-bf);-webkit-backdrop-filter:var(--lg-bf);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 -20px 50px rgba(0,0,0,.5);
+  transform:translateY(calc(100% + 30px));transition:transform .45s cubic-bezier(.22,1,.36,1);z-index:20;
+  max-height:88vh;overflow:auto}
+body.as-open .asbg{opacity:1;pointer-events:auto}
+body.as-open .assh{transform:none}
+.assh .grab{width:40px;height:4px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+.assh h3{margin:0 0 2px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.assh .sub{font-size:12.5px;color:var(--c-mut);margin-bottom:14px}
+.asr{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--c-line)}
+.asr:first-of-type{border-top:0}
+.asi{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff}
+.asr .nm{font-size:14.5px;font-weight:650}
+.asr .nm small{display:block;font-size:11px;color:var(--c-mut2);font-weight:500}
+.asf{margin-left:auto;display:flex;align-items:center;gap:6px}
+.asf input{width:110px;text-align:right;font:inherit;font-size:16px;font-weight:700;color:var(--tx);
+  background:rgba(255,255,255,.07);border:1px solid var(--c-line);border-radius:12px;padding:9px 10px}
+.asf span{font-size:13px;color:var(--c-mut);width:20px}
+.aseq{font-size:12px;color:var(--c-mut);text-align:right;margin:-4px 2px 2px}
+.assv{margin-top:16px;width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:16px;
+  color:#04220f;background:linear-gradient(135deg,#6ad6a0,#2fbf71);cursor:pointer}
+.assv:active{transform:scale(.985)}
+.asx{margin-top:8px;width:100%;border:0;border-radius:16px;padding:12px;font:inherit;font-weight:650;font-size:14px;
+  color:var(--c-mut);background:transparent;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -1030,6 +1066,27 @@ body:not(.haswp) #wpbg{background:radial-gradient(55% 35% at 15% 18%,#1d4ed8,tra
 </nav>
 <button class="fabt g" id="fabTips" aria-label="Adaugă tips">💵</button>
 <button class="fabx g" id="fab" aria-label="Adaugă"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="asbg" id="asBg"></div>
+<div class="assh" id="asSh">
+  <div class="grab"></div>
+  <h3>Active</h3>
+  <div class="sub">Soldul real din buzunar și card, valuta și investițiile.</div>
+  <div class="asr"><div class="asi" style="background:#5b8def">lei</div>
+    <div class="nm">Numerar<small>cash + card, acum</small></div>
+    <div class="asf"><input id="asCash" inputmode="decimal" placeholder="0"><span>lei</span></div></div>
+  <div class="asr"><div class="asi" style="background:#e0a33a">€</div>
+    <div class="nm">Euro</div>
+    <div class="asf"><input id="asEUR" inputmode="decimal" placeholder="0"><span>€</span></div></div>
+  <div class="asr"><div class="asi" style="background:#e0a33a">£</div>
+    <div class="nm">Lire</div>
+    <div class="asf"><input id="asGBP" inputmode="decimal" placeholder="0"><span>£</span></div></div>
+  <div class="asr"><div class="asi" style="background:#a35cf0">XTB</div>
+    <div class="nm">Investiții<small>valoarea contului XTB</small></div>
+    <div class="asf"><input id="asXTB" inputmode="decimal" placeholder="0"><span>€</span></div></div>
+  <div class="aseq" id="asEq"></div>
+  <button class="assv" id="asSave">Salvează</button>
+  <button class="asx" id="asCancel">Anulează</button>
+</div>
 <div class="sheetbg" id="bg"></div>
 <div class="sheet" id="sheet">
   <div class="grab"></div>
@@ -1246,6 +1303,33 @@ function closeSheet(){document.body.classList.remove('open');document.activeElem
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=e=>{e.stopPropagation();store.theme=b.dataset.th;applyTheme(store.theme);save();toast('Tema: '+b.textContent.trim())});
 
 $('fab').onclick=openSheet;$('fabT').onclick=openTips;$('fabT2').onclick=openTips;$('aAdd').onclick=openSheet;$('aChk').onclick=()=>openCheck();$('aFix').onclick=()=>$('fixed').scrollIntoView({behavior:'smooth',block:'start'});
+/* ---- Active: editare din cardul Valoare totală ---- */
+function asNum(v){const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null}
+function asEq(){
+  const e=asNum($('asEUR').value)||0,g=asNum($('asGBP').value)||0,x=asNum($('asXTB').value)||0,c=asNum($('asCash').value)||0;
+  const t=c+e*fx.EUR.r+g*fx.GBP.r+x*fx.EUR.r;
+  $('asEq').textContent='Valoare totală: '+fmt(Math.round(t))+' lei';
+}
+function openAssets(){
+  const ev=expected();
+  $('asCash').value = ev==null?'':Math.round(ev);
+  $('asEUR').value = fx.EUR.a||0;
+  $('asGBP').value = fx.GBP.a||0;
+  $('asXTB').value = xtb.a||0;
+  asEq(); document.body.classList.add('as-open');
+}
+function closeAssets(){document.body.classList.remove('as-open');document.activeElement&&document.activeElement.blur()}
+window.openAssets=openAssets;
+['asCash','asEUR','asGBP','asXTB'].forEach(id=>$(id).addEventListener('input',asEq));
+$('asBg').onclick=closeAssets; $('asCancel').onclick=closeAssets;
+$('asSave').onclick=()=>{
+  const e=asNum($('asEUR').value),g=asNum($('asGBP').value),x=asNum($('asXTB').value),c=asNum($('asCash').value);
+  if(e!=null)fx.EUR.a=e; if(g!=null)fx.GBP.a=g; if(x!=null)xtb.a=x;
+  const cur=expected();
+  if(c!=null && (cur==null || Math.round(c)!==Math.round(cur)))
+    checks.push({d:today(),ts:Date.now(),s:c,e:cur});
+  closeAssets(); render(); save(); toast('✓ Active actualizate');
+};
 $('xtbA').addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));xtb.a=v>=0?v:0;render();save();toast('✓ XTB actualizat')});
 ['EUR','GBP'].forEach(c=>$('fx'+c).addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));fx[c].a=v>=0?v:0;render();save();toast('✓ Valută actualizată')}));$('wBtn').onclick=openCheck;
 $('fs').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('saveBtn').disabled)$('saveBtn').click()});$('bg').onclick=closeSheet;
@@ -1891,7 +1975,7 @@ function renderHome(){const t=today(),k=mKey(t),mm=inMonth(k),el=+t.slice(8),D=d
      <defs><linearGradient id=rsg x1=0 x2=0 y1=0 y2=1><stop offset=0 stop-color="#fff" stop-opacity=".22"/><stop offset=1 stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg></div>`;
   // total value
   const fxv=fx.EUR.a*fx.EUR.r+fx.GBP.a*fx.GBP.r,xv=xtb.a*fx.EUR.r,cash=ev||0;
-  $('rValue').innerHTML=`<div class=rc-h onclick="go('stats')">Valoare totală <span>›</span></div><div class="rv-b num">${fmt(cash+fxv+xv)} lei</div>
+  $('rValue').innerHTML=`<div class=rc-h onclick="go('stats')">Valoare totală <span>›</span><button class="rv-ed" aria-label="Editează activele" onclick="event.stopPropagation();openAssets()">✎</button></div><div class="rv-b num">${fmt(cash+fxv+xv)} lei</div>
    <div class=rv-r><div class=rv-i style="background:#5b8def"><svg viewBox="0 0 24 24" class=fillic><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 11c0 1.7 3.1 3 7 3s7-1.3 7-3v-2c0 1.7-3.1 3-7 3s-7-1.3-7-3zM5 15c0 1.7 3.1 3 7 3s7-1.3 7-3v-2c0 1.7-3.1 3-7 3s-7-1.3-7-3z"/></svg></div><span>Numerar</span><b class=num>${fmt(cash)} lei</b></div>
    <div class=rv-r><div class=rv-i style="background:#e0a33a">€</div><span>Valută</span><b class=num>${fmt(fxv)} lei</b></div>
    <div class=rv-r><div class=rv-i style="background:#a35cf0"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg></div><span>Investiții XTB</span><b class=num>${fmt(xv)} lei</b></div>`;
