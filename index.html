@@ -942,6 +942,8 @@ body:not(.haswp) #wpbg{background:radial-gradient(55% 35% at 15% 18%,#1d4ed8,tra
   max-height:88vh;overflow:auto}
 body.as-open .asbg{opacity:1;pointer-events:auto}
 body.as-open .assh{transform:none}
+body.pl-open #plBg{opacity:1;pointer-events:auto}
+body.pl-open #plSh{transform:none}
 .assh .grab{width:40px;height:4px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 12px}
 .assh h3{margin:0 0 2px;font-size:19px;font-weight:800;letter-spacing:-.02em}
 .assh .sub{font-size:12.5px;color:var(--c-mut);margin-bottom:14px}
@@ -960,6 +962,24 @@ body.as-open .assh{transform:none}
 .assv:active{transform:scale(.985)}
 .asx{margin-top:8px;width:100%;border:0;border-radius:16px;padding:12px;font:inherit;font-weight:650;font-size:14px;
   color:var(--c-mut);background:transparent;cursor:pointer}
+
+
+/* ---- plăți planificate ---- */
+.plAdd{margin-top:10px;width:100%;border:1px dashed rgba(255,255,255,.22);border-radius:14px;padding:11px;
+  font:inherit;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.82);background:rgba(255,255,255,.04);cursor:pointer}
+.plAdd:active{background:rgba(255,255,255,.1)}
+.plm{cursor:pointer}
+.plm em{font-style:normal;font-size:11px;color:rgba(255,255,255,.35);vertical-align:2px}
+.plm:active b{color:var(--c-mut)}
+.asdel{width:100%;margin-top:8px;border:0;border-radius:14px;padding:13px;font:inherit;font-size:14.5px;font-weight:600;
+  color:#ff8f80;background:rgba(255,80,70,.12);cursor:pointer}
+.pr-r .plx:active{color:#ff8f80}
+.plsel{width:100%;margin-top:4px;font:inherit;font-size:15px;color:var(--tx);background:rgba(255,255,255,.07);
+  border:1px solid var(--c-line);border-radius:12px;padding:12px}
+.plsel option{background:#1c1c1e;color:#fff}
+.plin{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--tx);background:rgba(255,255,255,.07);
+  border:1px solid var(--c-line);border-radius:12px;padding:12px;margin-top:4px}
+.pllab{font-size:12px;color:var(--c-mut);font-weight:700;margin:12px 2px 0}
 
 </style>
 </head>
@@ -1066,6 +1086,23 @@ body.as-open .assh{transform:none}
 </nav>
 <button class="fabt g" id="fabTips" aria-label="Adaugă tips">💵</button>
 <button class="fabx g" id="fab" aria-label="Adaugă"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="asbg" id="plBg"></div>
+<div class="assh" id="plSh">
+  <div class="grab"></div>
+  <h3>Planifică o plată</h3>
+  <div class="sub">O plată singulară, cu data ei. Apare în „Plăți care urmează".</div>
+  <div class="pllab">Ce plătești</div>
+  <input class="plin" id="plN" placeholder="ex: Dentist, Asigurare, Cadou" autocomplete="off">
+  <div class="pllab">Suma</div>
+  <input class="plin" id="plS" inputmode="decimal" placeholder="0">
+  <div class="pllab">Când</div>
+  <input class="plin" id="plD" type="date">
+  <div class="pllab">Categorie</div>
+  <select class="plsel" id="plC"></select>
+  <button class="assv" id="plSave">Adaugă în plan</button>
+  <button class="asdel" id="plDel" style="display:none">Șterge din plan</button>
+  <button class="asx" id="plCancel">Anulează</button>
+</div>
 <div class="asbg" id="asBg"></div>
 <div class="assh" id="asSh">
   <div class="grab"></div>
@@ -1877,6 +1914,7 @@ function mergeInto(rem){
     if(rem.fixed)fixed.splice(0,fixed.length,...rem.fixed);
     if(rem.fx)Object.assign(fx,rem.fx);if(rem.xtb)Object.assign(xtb,rem.xtb);
     ['goals','budgets','saveTarget','pin','eveH','lastBackup','mig6','mig7'].forEach(k=>{if(k in rem)store[k]=rem[k]});
+    if(rem.plans)plans.splice(0,plans.length,...rem.plans);
   }
   data.splice(0,data.length,...items);checks.splice(0,checks.length,...[...ck.values()].sort((a,b)=>a.ts-b.ts));
   store.del=del;store.mtime=Math.max(rem.mtime||0,store.mtime||0);
@@ -2499,10 +2537,63 @@ function dueList(){const t=today(),cm=mKey(t),out=[];
   return out.sort((x,y)=>x.n-y.n)}
 function whenTxt(n){return n<0?`Întârziat ${-n} ${-n===1?'zi':'zile'}`:n===0?'Azi':n===1?'Mâine':n===2?'Poimâine':`În ${n} zile`}
 function renderRem(){let box=$('payRem');if(!box){box=document.createElement('div');box.id='payRem';const r=$('rRecent');if(!r)return;r.parentNode.insertBefore(box,r)}
-  const L=dueList();if(!L.length){box.innerHTML='';box.style.display='none';return}box.style.display='';
-  const LS3=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'],tot=L.reduce((s,x)=>s+x.a,0);
+  const L=dueList(),PR=planRows();
+  if(!L.length&&!PR){box.innerHTML=`<div class="rcard prem"><button class=plAdd onclick="openPlan()" style="margin-top:0">\uFF0B Planific\u0103 o plat\u0103</button></div>`;box.style.display='';return}
+  box.style.display='';
+  const LS3=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'],
+    tot=L.reduce((s,x)=>s+x.a,0)+planList().reduce((s,x)=>s+(+x.p.s||0),0);
   box.innerHTML=`<div class="rcard prem${L.some(x=>x.n<=2)?' urg':''}"><div class=pr-h><span class=pr-bell>${'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'}</span><b>${L.some(x=>x.n<=2)?'Plăți care urmează':'Următoarele plăți'}</b><span class=num>${fmtL(tot)} lei</span></div>
-   ${L.map(x=>{const K=CATS[x.f.c]||CATS.Diverse,d=new Date(x.ds+'T12:00:00');return `<div class="pr-r${x.n>2?' far':''}"><i style="background:${tint(K.c,.28)}">${K.e}</i><div class=pr-m><b>${esc(x.f.n)}</b><span class="${x.n<0?'late':x.n===0?'today':''}">${whenTxt(x.n)} · ${ZILE[d.getDay()]}, ${d.getDate()} ${LS3[d.getMonth()]}</span></div><div class=pr-a>${qpBox(x.i,x.ds.slice(0,7),x.a)}</div></div>`}).join('')}</div>`}
+   ${L.map(x=>{const K=CATS[x.f.c]||CATS.Diverse,d=new Date(x.ds+'T12:00:00');return `<div class="pr-r${x.n>2?' far':''}"><i style="background:${tint(K.c,.28)}">${K.e}</i><div class=pr-m><b>${esc(x.f.n)}</b><span class="${x.n<0?'late':x.n===0?'today':''}">${whenTxt(x.n)} · ${ZILE[d.getDay()]}, ${d.getDate()} ${LS3[d.getMonth()]}</span></div><div class=pr-a>${qpBox(x.i,x.ds.slice(0,7),x.a)}</div></div>`}).join('')}${PR}<button class=plAdd onclick="openPlan()">\uFF0B Planific\u0103 o plat\u0103</button></div>`}
+/* ================= plăți planificate (unice) ================= */
+const plans = store.plans || (store.plans = []);
+function planList(){const t=today();
+  return plans.filter(p=>!p.done&&p.ds).map(p=>({p,n:dayN(t,p.ds)}))
+    .filter(x=>x.n>=-60&&x.n<=60).sort((a,b)=>a.n-b.n)}
+function planRows(){const LS3=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'];
+  return planList().map(x=>{const p=x.p,K=CATS[p.c]||CATS.Diverse,d=new Date(p.ds+'T12:00:00');
+    return `<div class="pr-r${x.n>2?' far':''}"><i style="background:${tint(K.c,.28)}">${K.e}</i>`+
+     `<div class="pr-m plm" data-pe="${p.id}"><b>${esc(p.n)} <em>✎</em></b><span class="${x.n<0?'late':x.n===0?'today':''}">${whenTxt(x.n)} \u00b7 ${ZILE[d.getDay()]}, ${d.getDate()} ${LS3[d.getMonth()]}</span></div>`+
+     `<div class=pr-a><span class=qp><input data-pv="${p.id}" inputmode=decimal placeholder="${fmtL(p.s||0)}" aria-label="Suma plătită">`+
+     `<button class=qpk data-pp="${p.id}" aria-label="Marchează plătit"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg></button></span></div></div>`}).join('')}
+function payPlan(id,val){const p=plans.find(x=>x.id===id);if(!p)return;
+  let v=parseFloat(String(val||'').replace(/\s/g,'').replace(',','.'));if(!(v>0))v=+p.s;
+  if(!(v>0)){toast('Scrie suma plătită');return}
+  v=Math.round(v*100)/100;
+  data.push({d:today(),t:p.n,c:p.c,s:v,ts:Date.now()});
+  const i=plans.indexOf(p);if(i>=0)plans.splice(i,1);
+  render();save();toast('\u2713 '+p.n+' plătit \u00b7 '+fmtL(v)+' lei')}
+function delPlan(id){const i=plans.findIndex(x=>x.id===id);if(i<0)return;
+  const n=plans[i].n;plans.splice(i,1);render();save();toast('Scos din plan: '+n)}
+var plEdit=null;
+function openPlan(id){
+  const p=id?plans.find(x=>x.id===id):null; plEdit=p?p.id:null;
+  $('plSh').querySelector('h3').textContent=p?'Modifică plata':'Planifică o plată';
+  $('plSave').textContent=p?'Salvează':'Adaugă în plan';
+  $('plDel').style.display=p?'':'none';
+  $('plN').value=p?p.n:'';$('plS').value=p?p.s:'';$('plD').value=p?p.ds:today();
+  const cs=Object.keys(CATS);
+  $('plC').innerHTML=cs.map(c=>`<option ${c===(p?p.c:'Diverse')?'selected':''}>${c}</option>`).join('');
+  $('plN').oninput=()=>{if(plEdit)return;try{const g=guess($('plN').value);if(g&&CATS[g])$('plC').value=g}catch(e){}};
+  document.body.classList.add('pl-open');if(!p)setTimeout(()=>$('plN').focus(),250)}
+function closePlan(){document.body.classList.remove('pl-open');document.activeElement&&document.activeElement.blur()}
+window.openPlan=openPlan;
+$('plBg').onclick=closePlan; $('plCancel').onclick=closePlan;
+$('plSave').onclick=()=>{
+  const n=$('plN').value.trim(), sv=parseFloat(String($('plS').value).replace(',','.')), d=$('plD').value;
+  if(!n){toast('Scrie ce plătești');return}
+  if(!(sv>0)){toast('Scrie suma');return}
+  if(!d){toast('Alege data');return}
+  const v={n:n,s:Math.round(sv*100)/100,c:$('plC').value||'Diverse',ds:d};
+  const ex=plEdit?plans.find(x=>x.id===plEdit):null;
+  if(ex)Object.assign(ex,v); else plans.push(Object.assign({id:Date.now()},v));
+  closePlan();render();save();toast('\u2713 '+(ex?'Actualizat: ':'Planificat: ')+n)};
+$('plDel').onclick=()=>{if(plEdit)delPlan(plEdit);closePlan()};
+document.addEventListener('click',e=>{
+  const pay=e.target.closest('[data-pp]');
+  if(pay){e.stopPropagation();const id=+pay.dataset.pp;
+    const inp=document.querySelector(`input[data-pv="${id}"]`);payPlan(id,inp&&inp.value);return}
+  const ed=e.target.closest('[data-pe]');
+  if(ed){e.stopPropagation();openPlan(+ed.dataset.pe)}},true);
 // zi scadentă în lista de costuri fixe (afișare + editare)
 function decorFixed(){const LS3=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'],cm=mKey(today());
   document.querySelectorAll('#fixed .nm[data-fe]').forEach(el=>{const f=fixed[+el.dataset.fe];if(!f||el.querySelector('.fdue'))return;const nm=mAdd(cm,1),act=fAct(f,cm),soon=!act&&f.from===nm,mk=act?cm:nm;if((!act&&!soon)||!(fAmt(f,mk)>0))return;
